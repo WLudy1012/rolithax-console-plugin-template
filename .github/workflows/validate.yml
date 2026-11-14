@@ -7,23 +7,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v7
         with:
-          repository: ${{ vars.ROLITHAX_SDK_REPOSITORY || 'WLudy1012/RolithaxLauncher' }}
+          repository: ${{ vars.ROLITHAX_SDK_REPOSITORY || 'WLudy1012/rolithax-console-sdk' }}
           ref: ${{ vars.ROLITHAX_SDK_REF || 'main' }}
           path: .rolithax-sdk
           persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
       - name: 构建 SDK
         working-directory: .rolithax-sdk
-        run: bash gradlew :console-sdk:installDist
+        run: ./gradlew installDist
       - name: 校验、回放与打包
         run: |
-          sdk=.rolithax-sdk/console-sdk/build/install/rolithax-console-sdk/bin/rolithax-console-sdk
+          sdk=.rolithax-sdk/build/install/rolithax-console-sdk/bin/rolithax-console-sdk
           "$sdk" validate .
           "$sdk" replay . fixtures/logs.txt fixtures/expected.json
           "$sdk" pack . console-plugin.zip
