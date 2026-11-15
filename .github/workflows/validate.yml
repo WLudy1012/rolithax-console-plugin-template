@@ -1,9 +1,12 @@
-name: 验证控制台插件
+name: Verify Rolithax Schema templates
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: schema-plugins-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  validate:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -15,21 +18,33 @@ jobs:
           ref: ${{ vars.ROLITHAX_SDK_REF || 'main' }}
           path: .rolithax-sdk
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@v7
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v6
-      - name: 构建 SDK
-        working-directory: .rolithax-sdk
-        run: ./gradlew installDist
-      - name: 校验、回放与打包
+          repository: ${{ vars.ROLITHAX_RUNTIME_REPOSITORY || 'WLudy1012/RolithaxLauncher' }}
+          ref: ${{ vars.ROLITHAX_RUNTIME_REF || 'dev' }}
+          path: .rolithax-runtime
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Build native parser
         run: |
-          sdk=.rolithax-sdk/build/install/rolithax-console-sdk/bin/rolithax-console-sdk
-          "$sdk" validate .
-          "$sdk" replay . fixtures/logs.txt fixtures/expected.json
-          "$sdk" pack . console-plugin.zip
+          cmake -S .rolithax-runtime/native/schema -B build/native -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/native --parallel
+          echo "ROLITHAX_SCHEMA_CLI=$PWD/build/native/rolithax-schema" >> "$GITHUB_ENV"
+      - name: Validate, replay and package both engines
+        run: |
+          sdk=.rolithax-sdk/rolithax_schema_sdk.py
+          python "$sdk" validate .
+          python "$sdk" replay . fixtures/logs.txt fixtures/expected.json
+          python "$sdk" pack . schema-plugin.zip
+          python "$sdk" validate examples/lua
+          python "$sdk" replay examples/lua examples/lua/fixtures/logs.txt examples/lua/fixtures/expected.json
+          python "$sdk" pack examples/lua lua-plugin.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: console-plugin
-          path: console-plugin.zip
+          name: rolithax-schema-templates
+          path: |
+            schema-plugin.zip
+            lua-plugin.zip
+          if-no-files-found: error

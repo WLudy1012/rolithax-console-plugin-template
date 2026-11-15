@@ -21,7 +21,7 @@ rules:
     prefix: "There are "
     field: "online-players"
     capture: "online"
-  player-summary:
+  summary:
     prefix: "There are "
     contains: " players online:"
     field: "player-summary"

@@ -1,3 +1,5 @@
-/*.zip
-/.idea/
-/.rolithax-sdk/
+.rolithax-sdk/
+.rolithax-runtime/
+build/
+*.zip
+__pycache__/
