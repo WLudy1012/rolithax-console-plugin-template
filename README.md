@@ -2,7 +2,7 @@
 
 点击 GitHub 的 Use this template 创建自己的插件仓库。根目录与 `examples/lua` 保留 SDK 2 示例。新项目使用 `examples/sdk3-yaml` 或 `examples/sdk3-lua`，两者都有完整元数据、包内 PNG 图标、标签页和折叠说明。
 
-安装 [SDK](https://github.com/WLudy1012/rolithax-console-sdk)，按 SDK README 配置同一 C++ 原生引擎的 `ROLITHAX_SCHEMA_CLI`。项目不需要 Gradle，也不复制解析器代码。
+安装 0.1.0 版 Rust 开发工具 [SDK](https://github.com/WLudy1012/rolithax-console-sdk)，按 SDK README 配置同一 C++ 原生引擎的 `ROLITHAX_SCHEMA_CLI`。项目不需要 Gradle，也不复制解析器代码。
 
 也可直接使用工具包创建项目：
 
@@ -14,9 +14,9 @@ rolithax-schema-sdk check my-panel.zip
 ```
 
 ```sh
-python path/to/rolithax_schema_sdk.py validate .
-python path/to/rolithax_schema_sdk.py replay . fixtures/logs.txt fixtures/expected.json
-python path/to/rolithax_schema_sdk.py pack . schema-plugin.zip
+rolithax-schema-sdk validate .
+rolithax-schema-sdk test .
+rolithax-schema-sdk pack . schema-plugin.zip
 ```
 
 先修改 plugin.json 的 id、名称、说明与版本。rules.yaml 定义字段、日志匹配和固定命令；ui.xml 定义原生控件，不能注入 HTML/CSS 或任意脚本。日志样本是合成数据，不含服务器地址、令牌或真实玩家隐私。
@@ -24,9 +24,9 @@ python path/to/rolithax_schema_sdk.py pack . schema-plugin.zip
 Lua 示例：
 
 ```sh
-python path/to/rolithax_schema_sdk.py validate examples/lua
-python path/to/rolithax_schema_sdk.py replay examples/lua examples/lua/fixtures/logs.txt examples/lua/fixtures/expected.json
-python path/to/rolithax_schema_sdk.py pack examples/lua lua-plugin.zip
+rolithax-schema-sdk validate examples/lua
+rolithax-schema-sdk test examples/lua
+rolithax-schema-sdk pack examples/lua lua-plugin.zip
 ```
 
 ## 加入 Git 插件源

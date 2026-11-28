@@ -15,18 +15,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ${{ vars.ROLITHAX_SDK_REPOSITORY || 'WLudy1012/rolithax-console-sdk' }}
-          ref: ${{ vars.ROLITHAX_SDK_REF || '8929339eff571ecf29d86f0e6c0cc9ff25582ba1' }}
+          ref: ${{ vars.ROLITHAX_SDK_REF || '4c613a4ba7f0186a90f42be5c521fb222255dc99' }}
           path: .rolithax-sdk
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
           repository: ${{ vars.ROLITHAX_RUNTIME_REPOSITORY || 'WLudy1012/RolithaxLauncher' }}
-          ref: ${{ vars.ROLITHAX_RUNTIME_REF || 'dbc90e4d91704cd66d75d8046957e045fd17673d' }}
+          ref: ${{ vars.ROLITHAX_RUNTIME_REF || 'abc94ca17eb1ed9d90e812c5dd73bfc1e8691a58' }}
           path: .rolithax-runtime
           persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
+      - name: Build Rust SDK CLI
+        run: cargo build --manifest-path .rolithax-sdk/Cargo.toml --locked --release
       - name: Build native parser
         run: |
           cmake -S .rolithax-runtime/native/schema -B build/native -DCMAKE_BUILD_TYPE=Release
@@ -34,20 +33,20 @@ jobs:
           echo "ROLITHAX_SCHEMA_CLI=$PWD/build/native/rolithax-schema" >> "$GITHUB_ENV"
       - name: Validate, replay and package both engines
         run: |
-          sdk=.rolithax-sdk/rolithax_schema_sdk.py
-          python "$sdk" validate .
-          python "$sdk" replay . fixtures/logs.txt fixtures/expected.json
-          python "$sdk" pack . schema-plugin.zip
-          python "$sdk" validate examples/lua
-          python "$sdk" replay examples/lua examples/lua/fixtures/logs.txt examples/lua/fixtures/expected.json
-          python "$sdk" pack examples/lua lua-plugin.zip
+          sdk=.rolithax-sdk/target/release/rolithax-schema-sdk
+          "$sdk" validate .
+          "$sdk" test .
+          "$sdk" pack . schema-plugin.zip
+          "$sdk" validate examples/lua
+          "$sdk" test examples/lua
+          "$sdk" pack examples/lua lua-plugin.zip
           for engine in yaml lua; do
             project="examples/sdk3-$engine"
             archive="schema3-$engine-plugin.zip"
-            python "$sdk" check "$project"
-            python "$sdk" replay "$project" "$project/fixtures/logs.txt" "$project/fixtures/expected.json"
-            python "$sdk" pack "$project" "$archive"
-            python "$sdk" check "$archive"
+            "$sdk" check "$project"
+            "$sdk" test "$project"
+            "$sdk" pack "$project" "$archive"
+            "$sdk" check "$archive"
           done
       - uses: actions/upload-artifact@v7
         with:
