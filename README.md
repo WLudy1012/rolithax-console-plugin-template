@@ -9,6 +9,7 @@
 ```sh
 rolithax-schema-sdk init my-panel example.my-panel --engine lua
 rolithax-schema-sdk check my-panel
+rolithax-schema-sdk test my-panel
 rolithax-schema-sdk pack my-panel my-panel.zip
 rolithax-schema-sdk check my-panel.zip
 ```
@@ -29,9 +30,11 @@ rolithax-schema-sdk test examples/lua
 rolithax-schema-sdk pack examples/lua lua-plugin.zip
 ```
 
+`fixtures/actions.json` 测试命令生成和授权边界。示例断言允许时生成 `list`，撤销授权后返回 `null`。更新工具后用 `rolithax-schema-sdk test-actions .` 单独执行，也可随 `test .` 一起运行。
+
 ## 加入 Git 插件源
 
-参考 SDK 的 [源协议](https://github.com/WLudy1012/rolithax-console-sdk/blob/main/spec/repository.md)。在源仓库 README 中维护唯一的 `rolithax-schema-repository` JSON 围栏。
+参考 SDK 的 [源协议](https://github.com/WLudy1012/rolithax-console-sdk/blob/main/spec/repository.md)。在源仓库 README 中维护一个 `rolithax-schema-repository-v2` JSON 围栏。需要旧客户端兼容时可同时保留一个 V1 围栏。
 
 SDK 3 使用 V2 围栏，仓库和插件都需要名称、说明、作者、主页和图标。YAML 可使用 `files`，列出三个定义文件及所有包内媒体的摘要和大小。Lua 先上传预构建 ZIP，再填写 `package.url`、`sha256`、`size`。ZIP 内包含 `business.lua` 源码。
 
