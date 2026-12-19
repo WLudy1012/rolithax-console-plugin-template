@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ${{ vars.ROLITHAX_SDK_REPOSITORY || 'WLudy1012/rolithax-console-sdk' }}
-          ref: ${{ vars.ROLITHAX_SDK_REF || '00bbd4e0613670408132499a8134a07de4b881b4' }}
+          ref: ${{ vars.ROLITHAX_SDK_REF || '643c6b30f2c2069ab5c1e24fc9b5a54965c8caab' }}
           path: .rolithax-sdk
           persist-credentials: false
       - uses: actions/checkout@v7
