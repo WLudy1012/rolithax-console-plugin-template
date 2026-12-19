@@ -15,7 +15,7 @@ rolithax-schema-sdk check my-panel.zip
 ```
 
 ```sh
-rolithax-schema-sdk validate .
+rolithax-schema-sdk check .
 rolithax-schema-sdk test .
 rolithax-schema-sdk pack . schema-plugin.zip
 ```
@@ -25,7 +25,7 @@ rolithax-schema-sdk pack . schema-plugin.zip
 Lua 示例：
 
 ```sh
-rolithax-schema-sdk validate examples/lua
+rolithax-schema-sdk check examples/lua
 rolithax-schema-sdk test examples/lua
 rolithax-schema-sdk pack examples/lua lua-plugin.zip
 ```
@@ -40,7 +40,7 @@ SDK 3 使用 V2 围栏，仓库和插件都需要名称、说明、作者、主�
 
 ## 持续验证
 
-CI 从独立 SDK 和 Launcher 仓库取得代码，用 CMake 构建原生引擎，再校验、回放并打包两个例子。可配置仓库变量：
+CI 从独立 SDK 和 Launcher 仓库取得代码，用 CMake 构建原生引擎，再校验、回放（含动作断言）并打包四个示例：SDK 2 的 YAML/Lua，以及 SDK 3 的 YAML/Lua。可配置仓库变量：
 
 | 变量 | 默认 |
 | --- | --- |
